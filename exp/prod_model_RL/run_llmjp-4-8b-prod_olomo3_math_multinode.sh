@@ -50,7 +50,7 @@ export TORCH_NCCL_TRACE_BUFFER_SIZE=1048576
 # REWARD_VERIFIER=math_verify : math_verify ベース (rewards/math_verify_verifier.py, 既定)
 # REWARD_VERIFIER=legacy      : 旧 MathVerifier (rewards/ground_truth_utils.py)
 # rewards/math_reward.py が import 時にこの環境変数を読むため、学習プロセス起動前に export する。
-export REWARD_VERIFIER="${REWARD_VERIFIER:-legacy}"
+export REWARD_VERIFIER="${REWARD_VERIFIER:-math_verify}"
 case "${REWARD_VERIFIER}" in
     math_verify|legacy) ;;
     *) echo "[ERROR] REWARD_VERIFIER must be 'math_verify' or 'legacy', got '${REWARD_VERIFIER}'" >&2; exit 1 ;;
@@ -120,8 +120,8 @@ python3 -m verl.trainer.main_ppo \
     algorithm.norm_adv_by_std_in_grpo=${NORM_ADV_BY_STD} \
     actor_rollout_ref.actor.loss_agg_mode=${loss_agg_mode} \
     actor_rollout_ref.actor.loss_scale_factor=${loss_scale_factor} \
-    data.train_files=data/Dolci-Think-RL-7B-math/train_boxed.parquet \
-    data.val_files='[data/AIME2024/test.parquet,data/AIME2025/test.parquet]' \
+    data.train_files=data/Dolci-Think-RL-7B-math/train.parquet \
+    data.val_files='[data/AIME2024/test.parquet,data/AIME2025/test.parquet,data/AIME2026/test.parquet]' \
     data.train_batch_size=${NUM_PROMPTS} \
     data.max_prompt_length=2048 \
     data.max_response_length=32768 \

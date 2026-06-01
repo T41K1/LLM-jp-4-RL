@@ -1,8 +1,10 @@
 #!/usr/bin/env bash
 #PBS -P gcg51557
 #PBS -N 0316_llm-jp-4-RL-olmo-math-dapo
+#PBS -q R9920261000
+#PBS -v RTYPE=rt_HF
 #PBS -l select=4
-#PBS -l walltime=168:00:00
+#PBS -l walltime=500:00:00
 #PBS -j oe
 #PBS -o logs/
 #PBS -e logs/
@@ -69,7 +71,7 @@ fi
 
 # --- reward verifier 選択 ---
 # REWARD_VERIFIER=math_verify : math_verify ベース (rewards/math_verify_verifier.py)
-# REWARD_VERIFIER=legacy      : 旧 MathVerifier (rewards/ground_truth_utils.py, 既定)
+# REWARD_VERIFIER=legacy      : 旧 MathVerifier (rewards/ground_truth_utils.py)
 # rewards/math_reward.py が import 時にこの環境変数を読むため、学習プロセス起動前に export する。
 export REWARD_VERIFIER="${REWARD_VERIFIER:-math_verify}"
 case "${REWARD_VERIFIER}" in
@@ -118,7 +120,7 @@ esac
 echo "[INFO] DAPO dynamic sampling: FILTER_GROUPS=${FILTER_GROUPS} (enable=${ENABLE_FILTER_GROUPS}) metric=${FILTER_METRIC} max_num_gen_batches=${MAX_NUM_GEN_BATCHES}"
 
 project_name='0316_llm-jp-4-RL'
-exp_name="${EXP_NAME:-${MODEL_PATH##*/}-DAPO-Olmo3-Math-adv${ADV_NORM}-${REWARD_VERIFIER}-ds-${NNODES}node-$(date +%Y%m%d)}"
+exp_name="${EXP_NAME:-${MODEL_PATH##*/}-DAPO-Olmo3-Math-adv${ADV_NORM}-${REWARD_VERIFIER}-ds-${NNODES}node-$(date +%Y%m%d)-OLMo3-Reproduction}"
 
 VAL_DUMP_DIR="outputs/val/${exp_name}"
 mkdir -p "${VAL_DUMP_DIR}"

@@ -183,8 +183,8 @@ python3 -m recipe.dapo.main_dapo \
     actor_rollout_ref.actor.loss_scale_factor=${loss_scale_factor} \
     actor_rollout_ref.actor.clip_ratio_low=${CLIP_RATIO_LOW} \
     actor_rollout_ref.actor.clip_ratio_high=${CLIP_RATIO_HIGH} \
-    data.train_files=data/Dolci-Think-RL-7B-math/train_boxed.parquet \
-    data.val_files='[data/AIME2024/test.parquet,data/AIME2025/test.parquet]' \
+    data.train_files=data/Dolci-Think-RL-7B-math/train.parquet \
+    data.val_files='[data/AIME2024/test.parquet,data/AIME2025/test.parquet,data/AIME2026/test.parquet]' \
     data.train_batch_size=${NUM_PROMPTS} \
     data.gen_batch_size=${GEN_PROMPTS} \
     data.max_prompt_length=2048 \
