@@ -13,7 +13,7 @@
 #
 # 前提:
 #   - PBS_NODEFILE が存在する (PBSジョブ内で実行)
-#   - 呼び出し側で module load cuda / venv 有効化 / WANDB_* export 済み
+#   - 呼び出し側で module load cuda / venv 有効化 / WANDB_* / REWARD_VERIFIER export 済み
 #     (これらは WORKER_SETUP でワーカー側にも再現される)
 #
 # カスタマイズ可能な環境変数 (呼び出し前に export して上書き):
@@ -31,7 +31,7 @@ WORKER_PIDS=()
 
 # --- 内部用: ワーカーノードでのセットアップコマンド ---
 _build_worker_setup() {
-    WORKER_SETUP="source /etc/profile.d/modules.sh && module reset && module load ${CUDA_MODULE} && unset CUDA_VISIBLE_DEVICES && export WANDB_ENTITY=${WANDB_ENTITY:-} && export RAY_TMPDIR=${RAY_TMPDIR} && mkdir -p ${RAY_TMPDIR} && cd ${PBS_O_WORKDIR} && source .venv/bin/activate"
+    WORKER_SETUP="source /etc/profile.d/modules.sh && module reset && module load ${CUDA_MODULE} && unset CUDA_VISIBLE_DEVICES && export WANDB_ENTITY=${WANDB_ENTITY:-} && export REWARD_VERIFIER=${REWARD_VERIFIER:-math_verify} && export RAY_TMPDIR=${RAY_TMPDIR} && mkdir -p ${RAY_TMPDIR} && cd ${PBS_O_WORKDIR} && source .venv/bin/activate"
 }
 
 # --- Rayクラスタが期待規模に到達するまで待機 ---
