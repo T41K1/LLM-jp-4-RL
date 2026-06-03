@@ -23,6 +23,10 @@ dependencies = [
     "sympy>=1.13",
     "math-verify>=0.5.2",
     "pytest>=9.0.3",
+    "absl-py>=2.0.0",
+    "immutabledict>=4.2.0",
+    "langdetect>=1.0.9",
+    "nltk>=3.9.0",
 ]
 
 [tool.uv.sources]

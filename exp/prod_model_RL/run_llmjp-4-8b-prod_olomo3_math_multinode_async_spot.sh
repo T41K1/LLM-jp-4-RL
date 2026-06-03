@@ -101,6 +101,9 @@ ASYNC_REQUIRE_BATCHES="${ASYNC_REQUIRE_BATCHES:-1}"
 ASYNC_TRIGGER_PARAMETER_SYNC_STEP="${ASYNC_TRIGGER_PARAMETER_SYNC_STEP:-1}"
 ASYNC_STALENESS_THRESHOLD="${ASYNC_STALENESS_THRESHOLD:-0.1}"
 ASYNC_PARTIAL_ROLLOUT="${ASYNC_PARTIAL_ROLLOUT:-True}"
+# bypass_mode=True: old_log_prob = vLLM rollout_log_probs (安価だが数値レンジ差で重要度比に系統バイアス→学習劣化)
+# bypass_mode=False: actorでold_log_probを再計算(sync相当の不偏設定)。Phase1の学習修正でFalse既定。
+ASYNC_BYPASS_MODE="${ASYNC_BYPASS_MODE:-False}"
 
 TOTAL_TRAINING_STEPS="${TOTAL_TRAINING_STEPS:-1500}"
 TOTAL_EPOCHS="${TOTAL_EPOCHS:-15}"
@@ -113,12 +116,17 @@ ROLLOUT_GPU_MEMORY_UTILIZATION="${ROLLOUT_GPU_MEMORY_UTILIZATION:-0.80}"
 UPDATE_WEIGHTS_BUCKET_MEGABYTES="${UPDATE_WEIGHTS_BUCKET_MEGABYTES:-2048}"
 
 echo "[INFO] fully async split: trainer=${TRAINER_NNODES} node(s), rollout=${ROLLOUT_NNODES} node(s)"
-echo "[INFO] fully async params: require_batches=${ASYNC_REQUIRE_BATCHES} trigger_sync=${ASYNC_TRIGGER_PARAMETER_SYNC_STEP} staleness=${ASYNC_STALENESS_THRESHOLD} partial_rollout=${ASYNC_PARTIAL_ROLLOUT}"
+echo "[INFO] fully async params: require_batches=${ASYNC_REQUIRE_BATCHES} trigger_sync=${ASYNC_TRIGGER_PARAMETER_SYNC_STEP} staleness=${ASYNC_STALENESS_THRESHOLD} partial_rollout=${ASYNC_PARTIAL_ROLLOUT} bypass_mode=${ASYNC_BYPASS_MODE}"
 echo "[INFO] rollout memory: gpu_memory_utilization=${ROLLOUT_GPU_MEMORY_UTILIZATION} update_weights_bucket_megabytes=${UPDATE_WEIGHTS_BUCKET_MEGABYTES}"
 echo "[INFO] rollout.total_rollout_steps=${TOTAL_ROLLOUT_STEPS} (generated prompt budget)"
 
 project_name='0316_llm-jp-4-RL'
-exp_name="${EXP_NAME:-${MODEL_PATH##*/}-FullyAsyncGRPO-Olmo3-Math-adv${ADV_NORM}-${REWARD_VERIFIER}-${TRAINER_NNODES}t${ROLLOUT_NNODES}r-$(date +%Y%m%d)-spot}"
+# bypass_mode で old_log_prob の取り方が変わる(学習挙動が別物)ので exp_name に明示
+case "${ASYNC_BYPASS_MODE}" in
+    True|true)   BYPASS_TAG="bypass" ;;   # rollout_log_probs流用(旧設定)
+    *)           BYPASS_TAG="recomplp" ;; # actorでold_log_prob再計算(Phase1既定)
+esac
+exp_name="${EXP_NAME:-${MODEL_PATH##*/}-FullyAsyncGRPO-Olmo3-Math-adv${ADV_NORM}-${REWARD_VERIFIER}-${BYPASS_TAG}-${TRAINER_NNODES}t${ROLLOUT_NNODES}r-$(date +%Y%m%d)-spot}"
 
 VAL_DUMP_DIR="outputs/val/${exp_name}"
 mkdir -p "${VAL_DUMP_DIR}"
@@ -192,7 +200,7 @@ python3 -m verl.experimental.fully_async_policy.fully_async_main \
     reward.custom_reward_function.path=rewards/math_reward.py \
     reward.custom_reward_function.name=compute_score \
     algorithm.use_kl_in_reward=False \
-    algorithm.rollout_correction.bypass_mode=True \
+    algorithm.rollout_correction.bypass_mode=${ASYNC_BYPASS_MODE} \
     trainer.critic_warmup=0 \
     trainer.logger='["console","wandb"]' \
     trainer.project_name="${project_name}" \

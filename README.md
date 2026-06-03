@@ -61,9 +61,18 @@ model/
 # AIME 2024 / 2025 (評価用)
 uv run python data_load/aime2024.py --save_dir data/AIME2024
 uv run python data_load/aime2025.py --save_dir data/AIME2025
+uv run python data_load/aime2026.py --save_dir data/AIME2026
+
+# IFEval (instruction-following 評価用)
+uv run python data_load/ifeval.py --save_dir data/IFEval
 
 # Dolci-Think-RL-7B の math サブセット (学習用)
 uv run python data_load/dolci_think_rl_7b_math.py --save_dir data/Dolci-Think-RL-7B-math
+
+# Dolci-Think-RL-7B の instruction-following サブセット (学習用)
+uv run python data_load/dolci_think_rl_7b_instruct_following.py --save_dir data/Dolci-Think-RL-7B-instruct-following
+# デフォルトで train.parquet / val.parquet を 9:1 に分割
+# 学習時の reward は reward.custom_reward_function.path=rewards/ifeval_reward.py を指定
 
 # 任意の Hugging Face データセットを parquet として落とす汎用スクリプト
 uv run python data_load/download.py openai/gsm8k --config main --save_dir data/gsm8k
